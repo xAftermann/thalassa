@@ -1,0 +1,12 @@
+dist/
+build/
+logs/
+.gradle/
+run/
+__pycache__/
+.env
+*.zip
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+STATE.md
+PLAN.md

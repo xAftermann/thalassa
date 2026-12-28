@@ -1,0 +1,9 @@
+create 42
+wait 60
+area warm 5000 5000 20
+wait 20
+area one 10000 10000 24
+wait 20
+area two 14000 -9000 24
+wait 20
+area three -14000 -9000 24

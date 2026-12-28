@@ -1,0 +1,13 @@
+create 42
+wait 60
+area warm 5000 5000 20
+versus all -40000 2000 14 1 first
+versus threads.steps -40000 6000 14 1 first
+versus threads.features -40000 10000 14 1 first
+leave
+create 42
+wait 60
+area warm 5000 5000 20
+versus all -40000 2000 14 1 second
+versus threads.steps -40000 6000 14 1 second
+versus threads.features -40000 10000 14 1 second

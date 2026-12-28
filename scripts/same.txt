@@ -1,0 +1,9 @@
+create 42
+wait 60
+carved early 3000 3000 6
+ordered plain 5000 5000 14
+ordered hills 9000 -6000 14
+ordered sea -8000 7000 14
+carved netherearly 800 800 4 nether
+ordered nether 1600 -800 10 nether
+ordered end 1600 1600 8 end

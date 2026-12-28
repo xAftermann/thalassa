@@ -1,0 +1,36 @@
+// Thalassa
+// woldan wno91x xafterman xaeonn
+// Copyright 2026. All rights reserved.
+//
+// Only the unit tests, on the source as it is written for the main target: python tools/build.py test
+// The jars of all versions come from tools/buildmod.py
+
+plugins {
+    id 'net.fabricmc.fabric-loom-remap'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraftversion}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabricloaderversion}"
+    testImplementation platform("org.junit:junit-bom:${junitversion}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/thalassa.accesswidener')
+}
+
+test {
+    useJUnitPlatform()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 21
+}

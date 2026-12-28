@@ -1,0 +1,6 @@
+create 42
+wait 40
+carved early 3000 3000 6
+carved village 5000 5000 10
+carved netherearly 800 800 6 nether
+carved endearly 1600 1600 6 end
