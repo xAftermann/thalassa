@@ -26,6 +26,9 @@ loom {
     accessWidenerPath = file('src/main/resources/thalassa.accesswidener')
 }
 
+// What the tests look at. The rest holds files that belong to other versions only
+sourceSets.main.java.include 'woldan/thalassa/core/**', 'woldan/thalassa/noise/**'
+
 test {
     useJUnitPlatform()
 }

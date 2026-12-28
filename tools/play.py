@@ -129,7 +129,16 @@ def cached(name, url, sha1=None):
         if sha1 and hashlib.sha1(data).hexdigest() != sha1:
             sys.exit(f"Wrong checksum: {url}")
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+        # In one move, a second client may read it at the same time
+        part = path.with_name(f"{path.name}.{os.getpid()}")
+        part.write_bytes(data)
+        try:
+            os.replace(part, path)
+        except PermissionError:
+            # The other client was first and has it open
+            part.unlink()
+            if not path.is_file():
+                raise
     return path
 
 
@@ -138,7 +147,8 @@ def maven(name, repo="", artifact=None):
     group, title, version, *rest = name.split(":")
     version, _, kind = version.partition("@")
     path = artifact["path"] if artifact else f"{group.replace('.', '/')}/{title}/{version}/{title}-{version}{'-' + rest[0] if rest else ''}.{kind or 'jar'}"
-    for folder in (HOME, SETUP):
+    # SETUP first, Forge names these files to Java a second time by that place
+    for folder in (SETUP, HOME):
         if (folder / "libraries" / path).is_file():
             return folder / "libraries" / path
     url = artifact["url"] if artifact else repo.rstrip("/") + "/" + path
@@ -226,7 +236,7 @@ def launcher(game, loader, run, flags):
         return [re.sub(r"\$\{(\w+)\}", lambda m: words.get(m[1], m[0]), v) for v in values if isinstance(v, str)]
 
     arguments = own.get("arguments", {})
-    return [str(java(base["javaVersion"]["majorVersion"])), "-Xmx4G", *flags, f"-Djava.library.path={run / 'natives'}", *fill(arguments.get("jvm", [])),
+    return [str(java(base["javaVersion"]["majorVersion"])), "-Xmx3G", *flags, f"-Djava.library.path={run / 'natives'}", *fill(arguments.get("jvm", [])),
             "-cp", os.pathsep.join(str(p) for p in [*libraries.values(), client]), own["mainClass"],
             "--username", "Test", "--version", game, "--gameDir", str(run), "--assetsDir", str(HOME / "assets"), "--assetIndex", str(index),
             "--accessToken", "0", "--width", "640", "--height", "360", *fill(arguments.get("game", []))]
@@ -285,7 +295,7 @@ def play(args):
     def stuck():
         with open(run / "out.txt", "rb") as log:
             log.seek(max(0, log.seek(0, 2) - 65536))
-            return "the game stopped" if re.search(rb"incompatible with the game or each other|Mod Loading has failed|Failed to start the minecraft|Reported exception thrown|This crash report has been saved|Exception in server tick loop", log.read()) else None
+            return "the game stopped" if re.search(rb"incompatible with the game or each other|Mod Loading has failed|found an invalid mod file|Failed to start the minecraft|Reported exception thrown|This crash report has been saved|Exception in server tick loop", log.read()) else None
 
     why = hidden.run(command, run, os.environ, run / "out.txt", args.limit, playing, stuck)
     text = (run / "out.txt").read_text(encoding="utf-8", errors="replace").splitlines()

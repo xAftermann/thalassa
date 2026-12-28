@@ -244,9 +244,10 @@ def version(target):
 
 
 def mixins(target, files):
+    # Quilt refuses newer code under an old level, the Mixin of Forge does not know 21
     names = sorted(rel.stem for rel, text in files if "/mixin/" in rel.as_posix() and "@Mixin" in text)
     config = {"required": True, "minVersion": "0.8", "package": f"woldan.{ID}.mixin",
-              "compatibilityLevel": "JAVA_8", "mixins": names, "injectors": {"defaultRequire": 1}}
+              "compatibilityLevel": f"JAVA_{min(java(target[2]), 17 if target[1] == 'forge' else 21)}", "mixins": names, "injectors": {"defaultRequire": 1}}
     if family(target) in ("legacyforge", "fg6"):
         config["refmap"] = f"{ID}.refmap.json"
     return json.dumps(config, indent=2) + "\n"
@@ -286,7 +287,7 @@ def quilt(target):
 def modstoml(target):
     """mods.toml of Forge or neoforge.mods.toml of NeoForge."""
     name, loader, mc, low, high = target
-    need = 'type = "required"' if loader == "neoforge" else "mandatory = true"
+    need = 'type = "required"' if loader == "neoforge" and number(mc) > (1, 20, 2) else "mandatory = true"
     lines = ["# Thalassa", "# woldan wno91x xafterman xaeonn", "# Copyright 2026. All rights reserved.",
              'modLoader = "javafml"', 'loaderVersion = "[1,)"', 'license = "All-Rights-Reserved"', ""]
     if loader == "neoforge":
@@ -294,7 +295,7 @@ def modstoml(target):
     lines += ["[[mods]]", f'modId = "{ID}"', f'version = "{version(target)}"', f'displayName = "{NAME}"',
               # Players join with and without the mod
               'displayTest = "IGNORE_ALL_VERSION"', f'authors = "{", ".join(AUTHORS)}"', f'description = "{DESCRIPTION}"', "",
-              f"[[dependencies.{ID}]]", 'modId = "minecraft"', need, f'versionRange = "[{low},{high}]"',
+              f"[[dependencies.{ID}]]", 'modId = "minecraft"', need, f'versionRange = "[{low if low == high else f"{low},{high}"}]"',
               'ordering = "NONE"', 'side = "BOTH"', ""]
     return "\n".join(lines)
 
@@ -302,6 +303,7 @@ def modstoml(target):
 def gradle(target, folder):
     name, loader, mc, low, high = target
     kind = family(target)
+    opened = "file('src/main/resources/META-INF/accesstransformer.cfg')" if any(access(target)) else ""
     head = f"""version = "{version(target)}"
 group = 'woldan.{ID}'
 base {{
@@ -349,6 +351,11 @@ repositories {{
 dependencies {{
     implementation minecraft.dependency('net.minecraftforge:forge:{mc}-{FORGE[mc]}')
 }}
+{f'''
+minecraft {{
+    accessTransformers.from({opened})
+}}
+''' if opened else ""}
 {manifest}"""
     elif kind == "fg6":
         body = f"""plugins {{
@@ -359,6 +366,7 @@ dependencies {{
 {head}
 minecraft {{
     mappings channel: 'official', version: '{mc}'
+{f"    accessTransformer = {opened}" if opened else ""}
 }}
 
 repositories {{

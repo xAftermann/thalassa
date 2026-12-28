@@ -5,11 +5,16 @@
 
     python tools/compare.py build/play/runs/<one> build/play/runs/<other>
 
-Ends with an error if anything differs.
+Ends with an error if anything differs. --spawners leaves out which mob a spawner of a dungeon has: NeoForge picks it from a list that
+lies in another order after every start, so two runs without any mod differ there as well.
 """
+import re
 import struct
 import sys
 from pathlib import Path
+
+
+SPAWNER = re.compile(rb'SpawnData:\{entity:\{id:"[^"]*"\}\}')
 
 
 def read(path):
@@ -32,7 +37,7 @@ def read(path):
         blocks = data[at:at + count * 2]
         at += count * 2
         biomes, heights, light = take(">qqq")
-        chunks[x, z] = {"blocks": blocks, "biomes": biomes, "heights": heights, "light": light, "entities": text(), "starts": text(), "references": text(), "waiting": take(">q")[0]}
+        chunks[x, z] = {"blocks": blocks, "biomes": biomes, "heights": heights, "light": light, "entities": SPAWNER.sub(b"", text()) if "--spawners" in sys.argv else text(), "starts": text(), "references": text(), "waiting": take(">q")[0]}
     return chunks
 
 

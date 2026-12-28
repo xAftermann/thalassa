@@ -25,32 +25,46 @@ Fabric 1.21.1, Ryzen 7 7700 with 16 threads, 4 GB of memory for the game.
 
 The last two lines are for the second and later worlds after the game was started. For the first world after a start the runs differed too much for a promise. With fewer processor cores the gain is smaller. Chunks that already exist do not load faster.
 
+## Versions
+
+One file per version, for Fabric, Quilt, Forge and NeoForge. Quilt takes the Fabric file.
+
+| Minecraft | Time for one new chunk | Work for the processor |
+|---|---|---|
+| 1.20 to 1.20.6 | 65% to 66% less | 23% to 49% more |
+| 1.21 to 1.21.10 | 65% to 69% less | 13% to 32% less |
+| 1.21.11 to 26.2 | 64% to 66% less | 17% to 30% more |
+| 26.3 to 26.4.1 | 23% to 25% less | 53% to 73% more |
+
+Measured on Fabric, once per version, on the same processor. Quilt, Forge and NeoForge were measured on 1.21.1 only, with 66% to 67% less. From 26.3 on the game does most of this work by itself, so the gain there is small and costs the processor clearly more. NeoForge starts at 1.20.2, Forge has no file for 1.20.5 and 1.21.2.
+
 ## Is the world really the same?
 
-165 million blocks in the Overworld, the Nether and the End were compared with the game without the mod: blocks, biomes, heights, light, chests and buildings. There was no difference. This was done with one seed.
+On Fabric 1.21.1, 165 million blocks in the Overworld, the Nether and the End were compared with the game without the mod: blocks, biomes, heights, light, chests and buildings. On 15 versions of Fabric and of Forge, 14 of NeoForge and 4 of Quilt it was 83 million blocks each. There was no difference. This was done with one seed. On Forge and NeoForge the kind of monster in dungeon spawners is left out, NeoForge changes it by itself after every start. A few versions in between were checked without starting the game: 1.20, 1.20.3, 1.20.5, 1.21, 1.21.2, 1.21.6, 1.21.7, 1.21.9, 26.1, 26.1.1 and 26.4.
 
 ## Next to other mods
 
-- **Sodium, Iris, Lithium:** tried together, the world stays the same
-- **C2ME:** the parts that do the same work or do not get along with it stay off by themselves
-- **Not tried yet:** a dedicated server, other mods that change how land is made, and games that run for many hours. Please keep a backup of worlds you care about
+- **Sodium, Iris, Lithium:** tried together on Fabric, the world stays the same
+- **C2ME:** the parts that do the same work or do not get along with it stay off by themselves, tried on Fabric
+- **Not tried yet:** other mods on Forge and NeoForge, a dedicated server, other mods that change how land is made, and games that run for many hours. Please keep a backup of worlds you care about
 
 ## Install
 
 Put the file into `.minecraft/mods`, nothing else is needed, Fabric API is not required. It works where the world is made: in singleplayer and for the one who hosts. On a server of somebody else it changes nothing.
 
-Every part has its switch in `config/thalassa.json`. A change needs a restart of the game.
+Every part your version has comes with a switch in `config/thalassa.json`. A change needs a restart of the game.
 
 Questions, bugs and ideas: https://discord.gg/6dAdB9UCun
 
 ## Build
 
 ```
-python tools/build.py fabric-1.21    the jar for Fabric 1.21.1, into dist
+python tools/build.py                all jars, into dist
+python tools/build.py fabric-1.21    only the one for Fabric 1.21 and 1.21.1
 python tools/build.py test           the unit tests
 ```
 
-It needs Windows and a JDK 21 or newer. The source already holds lines for other versions and loaders, these are not finished and not released.
+It needs Windows and a JDK 25. One source holds the lines for all versions and loaders, `version.properties` lists them.
 
 ## Türkçe
 
@@ -73,21 +87,34 @@ Fabric 1.21.1, 16 iş parçacıklı Ryzen 7 7700, oyuna 4 GB bellek.
 
 Son iki satır, oyun açıldıktan sonraki ikinci ve sonraki dünyalar için. Açılıştan sonraki ilk dünyada ölçümler söz verilemeyecek kadar oynadı. Daha az çekirdekli işlemcide kazanç daha azdır. Var olan chunklar daha hızlı yüklenmez.
 
+### Sürümler
+
+Her sürüm için ayrı dosya var: Fabric, Quilt, Forge ve NeoForge. Quilt, Fabric dosyasını kullanır.
+
+| Minecraft | Bir yeni chunk'ın süresi | İşlemci işi |
+|---|---|---|
+| 1.20 – 1.20.6 | %65 ile %66 kısa | %23 ile %49 fazla |
+| 1.21 – 1.21.10 | %65 ile %69 kısa | %13 ile %32 az |
+| 1.21.11 – 26.2 | %64 ile %66 kısa | %17 ile %30 fazla |
+| 26.3 – 26.4.1 | %23 ile %25 kısa | %53 ile %73 fazla |
+
+Fabric üzerinde, sürüm başına bir kez, aynı işlemcide ölçüldü. Quilt, Forge ve NeoForge yalnızca 1.21.1'de ölçüldü, orada %66 ile %67 kısa. 26.3'ten sonra oyun bu işin çoğunu kendisi yapar, orada kazanç küçük, işlemciye bedeli belirgin biçimde yüksektir. NeoForge 1.20.2'den başlar, Forge için 1.20.5 ve 1.21.2 dosyası yoktur.
+
 ### Dünya gerçekten aynı mı?
 
-Dünya, Nether ve End'de 165 milyon blok modsuz oyunla karşılaştırıldı: bloklar, biyomlar, yükseklikler, ışık, sandıklar ve yapılar. Fark çıkmadı. Bu tek bir seed ile yapıldı.
+Fabric 1.21.1'de Dünya, Nether ve End'de 165 milyon blok modsuz oyunla karşılaştırıldı: bloklar, biyomlar, yükseklikler, ışık, sandıklar ve yapılar. Fabric ve Forge'un 15'er, NeoForge'un 14, Quilt'in 4 sürümünde bu 83'er milyon bloktu. Fark çıkmadı. Bu tek bir seed ile yapıldı. Forge ve NeoForge'da zindan yaratığının türü sayılmaz, NeoForge onu her açılışta kendisi değiştirir. Aradaki birkaç sürüm oyun açılmadan denetlendi: 1.20, 1.20.3, 1.20.5, 1.21, 1.21.2, 1.21.6, 1.21.7, 1.21.9, 26.1, 26.1.1 ve 26.4.
 
 ### Başka modlarla
 
-- **Sodium, Iris, Lithium:** birlikte denendi, dünya aynı kalır
-- **C2ME:** aynı işi yapan ya da onunla anlaşamayan parçalar kendiliğinden kapalı kalır
-- **Henüz denenmedi:** ayrı sunucu, arazinin yapılışını değiştiren başka modlar ve saatler süren oyun. Değer verdiğin dünyaların yedeğini al
+- **Sodium, Iris, Lithium:** Fabric'te birlikte denendi, dünya aynı kalır
+- **C2ME:** aynı işi yapan ya da onunla anlaşamayan parçalar kendiliğinden kapalı kalır, Fabric'te denendi
+- **Henüz denenmedi:** Forge ve NeoForge'da başka modlar, ayrı sunucu, arazinin yapılışını değiştiren başka modlar ve saatler süren oyun. Değer verdiğin dünyaların yedeğini al
 
 ### Kurulum
 
 Dosyayı `.minecraft/mods` klasörüne koy, başka bir şey gerekmez, Fabric API şart değil. Dünya nerede üretiliyorsa orada çalışır: tek oyunculuda ve dünyayı açan kişide. Başkasının sunucusunda bir şey değiştirmez.
 
-Her parçanın anahtarı `config/thalassa.json` içindedir. Değişiklik için oyunu yeniden başlat.
+Sürümünde bulunan her parçanın anahtarı `config/thalassa.json` içindedir. Değişiklik için oyunu yeniden başlat.
 
 Soru, hata ve öneriler: https://discord.gg/6dAdB9UCun
 

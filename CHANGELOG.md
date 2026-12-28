@@ -4,6 +4,26 @@ Thalassa, woldan wno91x xafterman xaeonn. Copyright 2026. All rights reserved.
 
 A section goes to GitHub, Modrinth and CurseForge as it stands here. English first, Turkish below.
 
+## 0.2.0
+
+Now for Fabric, Quilt, Forge and NeoForge, from Minecraft 1.20 to 26.4.1. Take the file with your loader and version in its name, Quilt takes the Fabric file.
+
+- Up to 26.2 a new chunk takes about a third of the time, as before. On 26.3 and newer the game does most of this work by itself: there it is only about a quarter less time, and the processor works clearly more for it
+- The same seed still gives the same world. 83 million blocks were compared on 48 pairs of version and loader, there was no difference
+- Fixed: on Quilt 0.1.0 did not load all of its parts, please update there
+- C2ME is found by its own files now
+- Not tried yet: other mods on Forge and NeoForge, a dedicated server, other seeds in the block comparison, and games that run for many hours. Please keep a backup of worlds you care about
+
+**Türkçe**
+
+Artık Fabric, Quilt, Forge ve NeoForge için, Minecraft 1.20'den 26.4.1'e kadar. Adında kendi yükleyicin ve sürümün yazan dosyayı al, Quilt Fabric dosyasını kullanır.
+
+- 26.2'ye kadar yeni bir chunk eskisi gibi sürenin yaklaşık üçte birini alır. 26.3 ve sonrasında oyun bu işin çoğunu kendisi yapar: orada süre yalnızca yaklaşık dörtte bir kısalır ve işlemci bunun için belirgin biçimde fazla çalışır
+- Aynı seed yine aynı dünyayı verir. 48 sürüm ve yükleyici çiftinde 83'er milyon blok karşılaştırıldı, fark çıkmadı
+- Düzeltildi: 0.1.0 Quilt'te bütün parçalarını yüklemiyordu, orada lütfen güncelle
+- C2ME artık kendi dosyalarından tanınır
+- Henüz denenmedi: Forge ve NeoForge'da başka modlar, ayrı sunucu, blok karşılaştırmasında başka seed'ler ve saatler süren oyun. Değer verdiğin dünyaların yedeğini al
+
 ## 0.1.0
 
 First release, for Minecraft 1.21.1 on Fabric. A backup of worlds you care about is a good idea, as with every new mod that works on worlds.

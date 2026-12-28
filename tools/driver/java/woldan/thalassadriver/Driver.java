@@ -36,6 +36,7 @@ public final class Driver {
     private static int age;
     private static long pressed;
     private static long joined;
+    private static int worlds;
     private static CompletableFuture<Void> busy;
     private static Batch batch;
     private static int round;
@@ -147,7 +148,8 @@ public final class Driver {
                 if (t == 0) {
                     pressed = System.nanoTime();
                     joined = 0;
-                    Game.create(mc, "test" + words[1], Long.parseLong(words[1]));
+                    // INVARIANT: every world has its own folder, or the second one would only read what the first one saved
+                    Game.create(mc, "test" + words[1] + "x" + ++worlds, Long.parseLong(words[1]));
                     return false;
                 }
                 if (joined == 0 && mc.level != null && mc.player != null) {

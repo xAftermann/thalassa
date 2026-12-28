@@ -58,6 +58,7 @@ declare(kernel, "TerminateJobObject", w.BOOL, w.HANDLE, w.UINT)
 declare(kernel, "ResumeThread", w.DWORD, w.HANDLE)
 declare(kernel, "WaitForSingleObject", w.DWORD, w.HANDLE, w.DWORD)
 declare(kernel, "TerminateProcess", w.BOOL, w.HANDLE, w.UINT)
+declare(kernel, "GetExitCodeProcess", w.BOOL, w.HANDLE, ctypes.POINTER(w.DWORD))
 declare(kernel, "CloseHandle", w.BOOL, w.HANDLE)
 
 
@@ -143,7 +144,9 @@ def run(command, folder, environment, log, seconds, playing, stuck=lambda: None)
                             return "the player opened a game, this client made room for it"
                         if stuck():
                             return stuck()
-                return None
+                code = w.DWORD()
+                kernel.GetExitCodeProcess(made.process, ctypes.byref(code))
+                return f"it ended by itself with {code.value:#x}" if code.value else None
             finally:
                 kernel.TerminateJobObject(job, 1)
                 kernel.WaitForSingleObject(made.process, 8000)

@@ -13,13 +13,14 @@ import sys
 from pathlib import Path
 
 import buildmod
+import play
 
 ROOT = buildmod.ROOT
 
 
 def start(loader, game, *more):
     return subprocess.Popen([sys.executable, "-B", str(ROOT / "tools" / "play.py"), str(ROOT / "scripts" / "port.txt"), "--loader", loader, "--game", game,
-                             "--wait", "240", *more], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+                             "--wait", "900", *more], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
 
 
 def main():
@@ -27,15 +28,27 @@ def main():
     kind = "fabric" if loader == "quilt" else loader
     bad = []
     for game in games or [t[2] for t in buildmod.TARGETS if t[1] == kind]:
-        both = [start(loader, game, "--without", "--name", "without"), start(loader, game, "--name", "with")]
+        if play.playing():
+            sys.exit(f"The player opened a game, stopped before {loader} {game}")
+        # Once, before two clients want it at the same time
+        play.profile(game, loader)
+        ways = [("--without", "--name", "without"), ("--name", "with")]
+        both = [start(loader, game, *way) for way in ways]
         said = [one.communicate()[0] for one in both]
+        for i, way in enumerate(ways):
+            # 26.3 crashes in native code while it starts, without this mod as well, so it gets a few tries
+            for _ in range(10):
+                if re.search("0xc0000(005|409)", said[i]):
+                    print(f"{loader} {game} {way[-1]}: the game crashed while it started, once more", flush=True)
+                    both[i] = start(loader, game, *way)
+                    said[i] = both[i].communicate()[0]
         runs = [re.search(r"[A-Z]:\\\S+\\runs\\[^\s,]+", text) for text in said]
         good = not any(one.returncode for one in both)
         text = ""
         if all(runs):
-            done = subprocess.run([sys.executable, "-B", str(ROOT / "tools" / "compare.py"), runs[0][0], runs[1][0]], capture_output=True, text=True)
+            done = subprocess.run([sys.executable, "-B", str(ROOT / "tools" / "compare.py"), runs[0][0], runs[1][0], *(["--spawners"] if "forge" in loader else [])], capture_output=True, text=True)
             good &= done.returncode == 0
-            text = done.stdout + done.stderr
+            text = f"{done.stdout}{done.stderr}comparison ended with {done.returncode}\n"
         print(f"#### {loader} {game}: {'the same world' if good else 'NOT GOOD'}")
         if good:
             print("%d files, %d blocks" % (text.count("the same"), sum(int(n) for n in re.findall(r"(\d+) blocks,", text))))
@@ -43,7 +56,7 @@ def main():
                 shutil.rmtree(Path(run[0]), ignore_errors=True)
         else:
             bad.append(game)
-            print(*said, text, sep="\n")
+            print(*said, *(one.returncode for one in both), text, sep="\n")
         sys.stdout.flush()
     sys.exit(bool(bad))
 
