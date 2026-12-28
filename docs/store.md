@@ -6,12 +6,12 @@ Modrinth ve CurseForge için tek metin. Önce burada değiştir, sonra kopyala. 
 
 | Alan | Değer |
 |---|---|
-| Ad | Thalassa |
+| Ad | Thalassa, CurseForge'da Neptune Thalassa (Thalassa adı orada dolu) |
 | Özet | Makes new chunks and new worlds faster. The same seed still gives the same world. |
 | Lisans | All Rights Reserved |
 | Ortam | Dünyayı üreten taraf: tek oyunculu ya da sunucu, sunucuya bağlanan istemcide gerekmez |
 | Loader ve Minecraft | yalnızca denenenler: Fabric 1.21.1 |
-| Kategoriler | Modrinth: Optimization, World Generation. CurseForge: Performance |
+| Kategoriler | Modrinth: Optimization, World Generation. CurseForge: Performance, World Gen |
 | Discord | https://discord.gg/6dAdB9UCun |
 | Kaynak | https://github.com/xAftermann/thalassa |
 
